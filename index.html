@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>事務局 業務計画・管理ツール</title>
+<style>
+:root{--primary:#2563eb;--primary-dark:#1d4ed8;--bg:#f1f5f9;--card:#fff;--border:#e2e8f0;--text:#1e293b;--text-light:#64748b;--danger:#dc2626;--success:#16a34a;--warning:#eab308;--purple:#7c3aed;--orange:#ea580c;--green:#16a34a;--red:#dc2626}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI','Meiryo',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6}
+.header{background:var(--primary);color:#fff;padding:10px 20px;display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.header h1{font-size:18px;white-space:nowrap}
+.header select,.header button{padding:5px 10px;border:1px solid rgba(255,255,255,.3);border-radius:4px;font-size:13px}
+.header select{background:rgba(255,255,255,.15);color:#fff}
+.header select option{color:#000;background:#fff}
+.header button{background:rgba(255,255,255,.2);color:#fff;cursor:pointer}
+.header button:hover{background:rgba(255,255,255,.35)}
+.tabs{display:flex;background:#fff;border-bottom:2px solid var(--border);overflow-x:auto}
+.tab{padding:10px 18px;cursor:pointer;font-weight:500;border-bottom:3px solid transparent;white-space:nowrap;transition:.15s}
+.tab:hover{background:#f8fafc}
+.tab.active{border-bottom-color:var(--primary);color:var(--primary)}
+.content{max-width:1200px;margin:0 auto;padding:16px}
+.card{background:var(--card);border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:20px;margin-bottom:16px}
+.card h2{font-size:16px;margin-bottom:12px;color:var(--primary);border-bottom:1px solid var(--border);padding-bottom:8px}
+.card h3{font-size:14px;margin:12px 0 8px;color:var(--text)}
+.form-row{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;align-items:flex-end}
+.form-group{display:flex;flex-direction:column;gap:3px;min-width:120px}
+.form-group label{font-size:12px;color:var(--text-light);font-weight:600}
+.form-group input,.form-group select,.form-group textarea{padding:6px 10px;border:1px solid var(--border);border-radius:4px;font-size:13px}
+.form-group textarea{resize:vertical;min-height:60px}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 2px rgba(37,99,235,.15)}
+button{padding:6px 14px;border:none;border-radius:4px;cursor:pointer;font-size:13px;font-weight:500;transition:.15s}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-dark)}
+.btn-danger{background:var(--danger);color:#fff}.btn-danger:hover{background:#b91c1c}
+.btn-success{background:var(--success);color:#fff}.btn-success:hover{background:#15803d}
+.btn-warning{background:var(--orange);color:#fff}.btn-warning:hover{background:#c2410c}
+.btn-sm{padding:3px 8px;font-size:12px}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}.btn-outline:hover{background:#f8fafc}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--border)}
+th{background:#f8fafc;font-weight:600;color:var(--text-light);position:sticky;top:0;font-size:12px}
+tr:hover{background:#f8fafc}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.badge-purple{background:#ede9fe;color:var(--purple)}
+.badge-orange{background:#fff7ed;color:var(--orange)}
+.badge-green{background:#f0fdf4;color:var(--green)}
+.badge-red{background:#fef2f2;color:var(--red)}
+.badge-yellow{background:#fefce8;color:#a16207}
+.badge-blue{background:#eff6ff;color:var(--primary)}
+.priority-bar{width:5px;border-radius:2px;display:inline-block;height:20px;vertical-align:middle;margin-right:6px}
+.priority-高{background:var(--red)}.priority-中{background:var(--warning)}.priority-低{background:var(--green)}
+.hidden{display:none!important}
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.4);z-index:100;display:flex;align-items:center;justify-content:center}
+.modal{background:#fff;border-radius:8px;padding:24px;max-width:600px;width:90%;max-height:80vh;overflow-y:auto}
+.modal h2{margin-bottom:16px}
+.modal .form-row{margin-bottom:12px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-header{background:var(--primary);color:#fff;padding:6px;text-align:center;font-size:12px;font-weight:600}
+.cal-day{min-height:90px;border:1px solid var(--border);padding:4px;font-size:11px;background:#fff;overflow:hidden}
+.cal-day.other-month{background:#f8fafc;opacity:.5}
+.cal-day .day-num{font-weight:700;font-size:13px;margin-bottom:2px}
+.cal-day.today .day-num{background:var(--primary);color:#fff;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center}
+.cal-item{padding:1px 4px;margin:1px 0;border-radius:3px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:default}
+.cal-meeting{background:#ede9fe;color:var(--purple)}
+.cal-deadline{background:#fff7ed;color:var(--orange)}
+.cal-daily{background:#f0fdf4;color:var(--green)}
+.cal-item.completed{text-decoration:line-through;opacity:.6}
+.dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.stat-card{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;border-radius:8px;padding:16px;text-align:center}
+.stat-card .stat-value{font-size:28px;font-weight:700}
+.stat-card .stat-label{font-size:12px;opacity:.9}
+.stat-card.orange{background:linear-gradient(135deg,var(--orange),#c2410c)}
+.stat-card.green{background:linear-gradient(135deg,var(--green),#15803d)}
+.stat-card.purple{background:linear-gradient(135deg,var(--purple),#6d28d9)}
+.progress-bar{height:8px;background:#e2e8f0;border-radius:4px;overflow:hidden;margin-top:4px}
+.progress-fill{height:100%;background:var(--primary);border-radius:4px;transition:width .3s}
+.checkbox-group{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.checkbox-group label{display:flex;align-items:center;gap:4px;font-size:13px;cursor:pointer}
+.table-wrap{overflow-x:auto;max-height:500px;overflow-y:auto}
+.filter-row{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.filter-row select{padding:5px 10px;border:1px solid var(--border);border-radius:4px;font-size:13px}
+.toast{position:fixed;bottom:20px;right:20px;background:#1e293b;color:#fff;padding:10px 20px;border-radius:6px;z-index:200;animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+/* ── Smartphone responsive ─────────────────── */
+@media(max-width:768px){
+  .header{padding:6px 10px;gap:4px;flex-wrap:wrap}
+  .header h1{font-size:13px;margin-right:auto;flex:1 1 auto}
+  .header>.form-group{flex:0 0 auto}
+  .header select{font-size:12px;padding:5px 6px;max-width:100px}
+  .header button{font-size:11px;padding:5px 8px}
+  .header-controls{display:flex;gap:4px;width:100%;align-items:center}
+  .user-badge{font-size:10px;padding:3px 6px;order:-1;flex:0 0 auto}
+  .header-row2{display:flex;gap:4px;width:100%;align-items:center;flex-wrap:wrap}
+  .tabs{flex-wrap:nowrap;-webkit-overflow-scrolling:touch;position:relative;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs::after{content:'›';position:sticky;right:0;top:0;bottom:0;display:flex;align-items:center;padding:0 4px;background:linear-gradient(to right,transparent,#fff 40%);color:var(--primary);font-size:18px;font-weight:700;pointer-events:none}
+  .tab{padding:8px 11px;font-size:12px;flex-shrink:0}
+  .content{padding:8px;padding-bottom:80px}
+  .card{padding:12px;margin-bottom:10px}
+  .card h2{font-size:14px;margin-bottom:8px;padding-bottom:6px}
+  .form-row{flex-direction:column;gap:8px}
+  .form-group{min-width:100%}
+  .form-group input,.form-group select,.form-group textarea{font-size:16px;padding:10px}
+  button{padding:10px 16px;font-size:14px}
+  .btn-sm{padding:6px 10px;font-size:13px}
+  .dashboard-grid{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  .stat-card{padding:10px}
+  .stat-card .stat-value{font-size:20px}
+  .stat-card .stat-label{font-size:11px}
+  .calendar-grid{gap:1px}
+  .cal-header{padding:3px;font-size:10px}
+  .cal-day{min-height:55px;padding:2px;font-size:9px}
+  .cal-day .day-num{font-size:11px}
+  .cal-day.today .day-num{width:20px;height:20px;font-size:10px}
+  .cal-item{font-size:8px;padding:1px 2px}
+  .table-wrap{max-height:400px;-webkit-overflow-scrolling:touch;position:relative}
+  .table-wrap::after{content:'← 横スクロール →';display:block;text-align:center;font-size:10px;color:var(--text-light);padding:4px 0}
+  table{font-size:12px}
+  th,td{padding:5px 4px;white-space:nowrap}
+  .modal{width:95%;padding:14px;max-height:90vh}
+  .filter-row{flex-direction:column;gap:6px}
+  .filter-row select,.filter-row input{width:100%;font-size:14px;padding:8px}
+  .filter-row label{font-size:12px}
+  .checkbox-group{flex-direction:column}
+  .toast{left:10px;right:10px;bottom:10px;text-align:center}
+  .progress-bar{height:6px}
+  .login-screen{padding:30px 20px}
+  .login-screen h1{font-size:20px}
+  .login-screen .login-card{padding:24px 20px}
+  .login-grid{grid-template-columns:1fr!important}
+  .login-btn{padding:14px!important;font-size:15px!important}
+  /* ── Bottom navigation for mobile ── */
+  .mobile-bottom-nav{display:flex!important}
+  .tabs{display:none!important}
+}
+@media(max-width:400px){
+  .dashboard-grid{grid-template-columns:1fr}
+  .header h1{font-size:12px}
+}
+@media(min-width:769px){
+  .mobile-bottom-nav{display:none!important}
+}
+/* ── Mobile bottom navigation ─────────────── */
+.mobile-bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid var(--border);z-index:50;flex-wrap:wrap;justify-content:center;box-shadow:0 -2px 10px rgba(0,0,0,.1)}
+.mobile-bottom-nav .bnav-item{flex:1 1 20%;display:flex;flex-direction:column;align-items:center;padding:6px 2px 4px;font-size:9px;color:var(--text-light);cursor:pointer;min-width:0;text-align:center;line-height:1.2;border:none;background:transparent}
+.mobile-bottom-nav .bnav-item.active{color:var(--primary);font-weight:700}
+.mobile-bottom-nav .bnav-item .bnav-icon{font-size:18px;margin-bottom:1px}
+/* ── Login screen ──────────────────────────── */
+.login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#1e40af 0%,#3b82f6 50%,#60a5fa 100%);padding:40px 20px}
+.login-card{background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.2);padding:40px;max-width:500px;width:100%;text-align:center}
+.login-card h1{font-size:24px;color:var(--text);margin-bottom:6px}
+.login-card .login-sub{font-size:14px;color:var(--text-light);margin-bottom:28px}
+.login-card .login-icon{font-size:48px;margin-bottom:16px}
+.login-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.login-btn{display:flex;align-items:center;gap:10px;padding:14px 18px;border:2px solid var(--border);border-radius:10px;background:#fff;cursor:pointer;transition:.2s;text-align:left;font-size:14px;font-weight:500;color:var(--text)}
+.login-btn:hover{border-color:var(--primary);background:#eff6ff;transform:translateY(-1px);box-shadow:0 4px 12px rgba(37,99,235,.15)}
+.login-btn .login-num{background:var(--primary);color:#fff;border-radius:6px;padding:4px 8px;font-size:12px;font-weight:700;flex-shrink:0}
+.login-btn .login-name{flex:1}
+.login-note{font-size:12px;color:var(--text-light);margin-top:16px}
+/* ── User badge in header ──────────────────── */
+.user-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.2);border-radius:20px;padding:4px 12px;font-size:13px;color:#fff}
+.user-badge .user-icon{width:22px;height:22px;background:rgba(255,255,255,.3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px}
+.btn-logout{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:12px;padding:4px 10px;border-radius:4px;cursor:pointer}
+.btn-logout:hover{background:rgba(255,255,255,.3)}
+</style>
+</head>
+<body>
+
+<!-- ===== Login Screen ===== -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="login-icon">&#128188;</div>
+    <h1>事務局 業務計画・管理ツール</h1>
+    <p class="login-sub">ログインする職員を選んでください</p>
+    <div class="login-grid" id="loginStaffList">
+      <div style="color:var(--text-light);grid-column:1/-1;padding:20px">読み込み中...</div>
+    </div>
+    <p class="login-note">※ 職員が未登録の場合は管理者モードから登録してください</p>
+    <div style="margin-top:12px"><button class="btn-outline" onclick="enterAsAdmin()" style="font-size:12px;color:var(--text-light)">&#128274; 管理者としてログイン</button></div>
+  </div>
+</div>
+
+<!-- ===== Main App (hidden until login) ===== -->
+<div id="mainApp" style="display:none">
+
+<div class="header">
+  <h1>事務局 業務計画・管理ツール</h1>
+  <div class="user-badge" id="userBadge">
+    <span class="user-icon">&#128100;</span>
+    <span id="userName"></span>
+  </div>
+  <select id="monthSelect" style="flex:0 0 auto"></select>
+  <select id="globalStaffFilter" style="flex:0 0 auto">
+    <option value="">全職員</option>
+  </select>
+  <button onclick="openCsvModal()">CSV 入出力</button>
+  <button class="btn-logout" onclick="logout()">ログアウト</button>
+</div>
+
+<div class="tabs" id="tabBar">
+  <div class="tab active" data-tab="dashboard">ダッシュボード</div>
+  <div class="tab" data-tab="calendar">カレンダー</div>
+  <div class="tab" data-tab="staff">職員管理</div>
+  <div class="tab" data-tab="categories">業務大項目</div>
+  <div class="tab" data-tab="plans">計画作成</div>
+  <div class="tab" data-tab="actuals">実績記録</div>
+  <div class="tab" data-tab="todos">TODO</div>
+  <div class="tab" data-tab="daily">日別一覧</div>
+  <div class="tab" data-tab="aggregate">集計</div>
+</div>
+
+<div class="content">
+
+<!-- ===== Dashboard ===== -->
+<div id="page-dashboard" class="page">
+  <div class="dashboard-grid" id="dashStats"></div>
+  <div class="card"><h2>職員別進捗</h2><div id="dashProgress"></div></div>
+  <div class="card"><h2>直近の実績</h2><div class="table-wrap" id="dashRecent"></div></div>
+</div>
+
+<!-- ===== Calendar ===== -->
+<div id="page-calendar" class="page hidden">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <button class="btn-outline" onclick="calMove(-1)">&lt; 前月</button>
+      <h2 id="calTitle" style="border:0;padding:0;margin:0"></h2>
+      <button class="btn-outline" onclick="calMove(1)">翌月 &gt;</button>
+    </div>
+    <div class="calendar-grid" id="calGrid"></div>
+  </div>
+</div>
+
+<!-- ===== Staff ===== -->
+<div id="page-staff" class="page hidden">
+  <div class="card">
+    <h2 id="staffFormTitle">職員登録</h2>
+    <input type="hidden" id="staffEditId">
+    <div class="form-row">
+      <div class="form-group"><label>職員番号</label><input id="staffNum" placeholder="例: 001"></div>
+      <div class="form-group"><label>氏名</label><input id="staffName" placeholder="氏名"></div>
+      <div class="form-group"><label>権限</label>
+        <select id="staffRole"><option value="0">メンバー</option><option value="1">管理者</option></select>
+      </div>
+      <div class="form-group"><label>&nbsp;</label>
+        <button class="btn-primary" onclick="addStaff()">登録</button>
+        <button class="btn-outline" onclick="resetStaffForm()" style="margin-left:4px">クリア</button>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>職員一覧</h2>
+    <div class="table-wrap"><table><thead><tr><th>番号</th><th>氏名</th><th>権限</th><th>登録日</th><th>操作</th></tr></thead><tbody id="staffList"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ===== Categories ===== -->
+<div id="page-categories" class="page hidden">
+  <div class="card">
+    <h2>業務大項目の登録</h2>
+    <div class="form-row">
+      <div class="form-group"><label>登録先の職員</label><select id="catStaff"></select></div>
+      <div class="form-group"><label>大項目名</label><input id="catName" placeholder="例: 総務業務"></div>
+      <div class="form-group"><label>表示順</label><input id="catOrder" type="number" value="100"></div>
+      <div class="form-group"><label>共有設定</label>
+        <select id="catShared"><option value="0">個人専用</option><option value="1">共有可</option></select>
+      </div>
+      <div class="form-group"><label>&nbsp;</label><button class="btn-primary" onclick="addCategory()">登録</button></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>大項目一覧</h2>
+    <div class="filter-row"><label>職員で絞込: </label><select id="catFilterStaff" onchange="renderCategories()"><option value="">全て</option></select></div>
+    <div class="table-wrap"><table><thead><tr><th>名前</th><th>登録者</th><th>表示順</th><th>共有</th><th>操作</th></tr></thead><tbody id="catList"></tbody></table></div>
+  </div>
+  <div class="card">
+    <h2>他職員の共有大項目を利用</h2>
+    <div class="form-row">
+      <div class="form-group"><label>利用する職員</label><select id="adoptStaff" onchange="loadSharedCats()"></select></div>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>大項目名</th><th>登録者</th><th>操作</th></tr></thead><tbody id="sharedCatList"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ===== Plans ===== -->
+<div id="page-plans" class="page hidden">
+  <div class="card">
+    <h2 id="planFormTitle">計画登録</h2>
+    <input type="hidden" id="planEditId">
+    <div class="form-row">
+      <div class="form-group"><label>職員</label><select id="planStaff" onchange="onPlanStaffChange()"></select></div>
+      <div class="form-group"><label>業務大項目</label><select id="planCat"></select></div>
+      <div class="form-group"><label>業務パターン</label>
+        <select id="planPattern" onchange="onPatternChange()">
+          <option value="日時型">日時型</option>
+          <option value="期限型">期限型</option>
+          <option value="その他">その他</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>タスク名</label><input id="planTask" placeholder="タスク名"></div>
+      <div class="form-group"><label>種別</label>
+        <select id="planType"><option value="定型">定型</option><option value="非定型">非定型</option></select>
+      </div>
+    </div>
+    <div class="form-row" id="planDateRow">
+      <div class="form-group" id="planDateGroup"><label>実施日</label><input id="planDate" type="date"></div>
+      <div class="form-group hidden" id="planStartGroup"><label>開始日</label><input id="planStartDate" type="date"></div>
+      <div class="form-group hidden" id="planEndGroup"><label>期限日</label><input id="planEndDate" type="date"></div>
+      <div class="form-group"><label>予定時間（分）</label><input id="planMinutes" type="number" value="60"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group" style="flex:1"><label>備考</label><input id="planNotes" placeholder="備考"></div>
+    </div>
+    <div class="form-group"><label>共有メンバー</label><div class="checkbox-group" id="planSharedMembers"></div></div>
+    <div class="form-row" style="margin-top:8px">
+      <button class="btn-primary" onclick="savePlan()">計画登録</button>
+      <button class="btn-outline" onclick="resetPlanForm()">クリア</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>計画一覧</h2>
+    <div class="filter-row">
+      <select id="planFilterStaff" onchange="renderPlans()"><option value="">全職員</option></select>
+      <select id="planFilterCat" onchange="renderPlans()"><option value="">全大項目</option></select>
+      <select id="planFilterPattern" onchange="renderPlans()"><option value="">全パターン</option><option>日時型</option><option>期限型</option><option>その他</option></select>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>職員</th><th>大項目</th><th>パターン</th><th>タスク名</th><th>種別</th><th>日付</th><th>予定(分)</th><th>状態</th><th>操作</th></tr></thead><tbody id="planList"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ===== Actuals ===== -->
+<div id="page-actuals" class="page hidden">
+  <div class="card">
+    <h2>実績登録</h2>
+    <div class="form-row">
+      <div class="form-group"><label>記録日</label><input id="actDate" type="date"></div>
+      <div class="form-group"><label>職員</label><select id="actStaff" onchange="onActStaffChange()"></select></div>
+      <div class="form-group"><label>入力区分</label>
+        <select id="actMode" onchange="onActModeChange()"><option value="plan">計画タスク</option><option value="todo">TODO</option><option value="manual">その他</option></select>
+      </div>
+    </div>
+    <div id="actPlanRow" class="form-row">
+      <div class="form-group" style="flex:1"><label>対象タスク</label><select id="actPlan"></select></div>
+    </div>
+    <div id="actTodoRow" class="form-row hidden">
+      <div class="form-group" style="flex:1"><label>対象TODO</label><select id="actTodo"></select></div>
+    </div>
+    <div id="actManualRow" class="form-row hidden">
+      <div class="form-group"><label>業務大項目</label><select id="actManualCat"></select></div>
+      <div class="form-group"><label>タスク名</label><input id="actManualTask" placeholder="タスク名"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>実績時間（分）</label><input id="actMinutes" type="number" value="30"></div>
+      <div class="form-group"><label>状態</label>
+        <select id="actStatus"><option value="進行中">進行中</option><option value="完了">完了</option></select>
+      </div>
+      <div class="form-group"><label>メモ</label><input id="actMemo" placeholder="メモ"></div>
+      <div class="form-group"><label>&nbsp;</label><button class="btn-primary" onclick="saveActual()">実績登録</button></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>実績履歴</h2>
+    <div class="filter-row">
+      <select id="actFilterStaff" onchange="renderActuals()"><option value="">全職員</option></select>
+      <label>From</label><input id="actFilterFrom" type="date" onchange="renderActuals()">
+      <label>To</label><input id="actFilterTo" type="date" onchange="renderActuals()">
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>日付</th><th>職員</th><th>区分</th><th>大項目</th><th>タスク名</th><th>実績(分)</th><th>状態</th><th>メモ</th><th>操作</th></tr></thead><tbody id="actList"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ===== TODOs ===== -->
+<div id="page-todos" class="page hidden">
+  <div class="card">
+    <h2 id="todoFormTitle">TODO登録</h2>
+    <input type="hidden" id="todoEditId">
+    <div class="form-row">
+      <div class="form-group"><label>職員</label><select id="todoStaff"></select></div>
+      <div class="form-group"><label>優先度</label>
+        <select id="todoPriority"><option value="高">高</option><option value="中" selected>中</option><option value="低">低</option></select>
+      </div>
+      <div class="form-group"><label>種別</label>
+        <select id="todoType"><option value="定型">定型</option><option value="非定型">非定型</option></select>
+      </div>
+      <div class="form-group"><label>期限日</label><input id="todoDue" type="date"></div>
+      <div class="form-group" style="flex:1"><label>内容</label><input id="todoContent" placeholder="TODO内容"></div>
+      <div class="form-group"><label>&nbsp;</label>
+        <button class="btn-primary" onclick="saveTodo()">登録</button>
+        <button class="btn-outline" onclick="resetTodoForm()" style="margin-left:4px">クリア</button>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>TODO一覧</h2>
+    <div class="filter-row">
+      <select id="todoFilterStaff" onchange="renderTodos()"><option value="">全職員</option></select>
+      <select id="todoFilterStatus" onchange="renderTodos()"><option value="">全て</option><option value="0">未完了</option><option value="1">完了</option></select>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th style="width:30px"></th><th>優先度</th><th>職員</th><th>期限日</th><th>内容</th><th>所要時間</th><th>種別</th><th>操作</th></tr></thead><tbody id="todoList"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ===== Daily Summary ===== -->
+<div id="page-daily" class="page hidden">
+  <div class="card">
+    <h2>日別一覧</h2>
+    <div class="filter-row">
+      <label>対象月:</label><span id="dailyMonth"></span>
+      <select id="dailyFilterStaff" onchange="renderDailySummary()"><option value="">全職員</option></select>
+    </div>
+    <div id="dailyContent"></div>
+  </div>
+</div>
+
+<!-- ===== Aggregate ===== -->
+<div id="page-aggregate" class="page hidden">
+  <div class="card">
+    <h2>月次集計レポート</h2>
+    <div class="filter-row">
+      <label>対象月:</label><span id="aggMonth"></span>
+      <select id="aggFilterStaff" onchange="renderAggregate()"><option value="">全職員</option></select>
+    </div>
+    <div id="aggContent"></div>
+  </div>
+</div>
+
+</div><!-- /content -->
+</div><!-- /mainApp -->
+
+<!-- TODO Complete Modal -->
+<div id="todoCompleteModal" class="modal-overlay hidden" onclick="if(event.target===this)closeTodoCompleteModal()">
+  <div class="modal" style="max-width:400px">
+    <h2>TODO完了入力</h2>
+    <input type="hidden" id="todoCompleteId">
+    <div class="form-row">
+      <div class="form-group" style="flex:1"><label>所要時間（分）</label><input id="todoCompleteMinutes" type="number" value="30" min="0"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group" style="flex:1"><label>種別</label>
+        <select id="todoCompleteType"><option value="定型">定型</option><option value="非定型">非定型</option></select>
+      </div>
+    </div>
+    <div class="form-row" style="margin-top:12px;justify-content:flex-end">
+      <button class="btn-success" onclick="confirmTodoComplete()">完了にする</button>
+      <button class="btn-outline" onclick="closeTodoCompleteModal()">キャンセル</button>
+    </div>
+  </div>
+</div>
+
+<!-- CSV Modal -->
+<div id="csvModal" class="modal-overlay hidden" onclick="if(event.target===this)closeCsvModal()">
+  <div class="modal">
+    <h2>CSV 入出力</h2>
+    <h3>エクスポート（書き出し）</h3>
+    <div class="form-row" style="flex-wrap:wrap">
+      <button class="btn-outline" onclick="csvExport('staff')">職員</button>
+      <button class="btn-outline" onclick="csvExport('categories')">大項目</button>
+      <button class="btn-outline" onclick="csvExport('plans')">計画</button>
+      <button class="btn-outline" onclick="csvExport('actuals')">実績</button>
+      <button class="btn-outline" onclick="csvExport('todos')">TODO</button>
+      <button class="btn-primary" onclick="csvExport('all')">全データ</button>
+    </div>
+    <hr style="margin:16px 0">
+    <h3>インポート（読み込み）</h3>
+    <div class="form-row">
+      <div class="form-group"><label>データ種別</label>
+        <select id="importType"><option value="staff">職員</option><option value="categories">大項目</option><option value="plans">計画</option><option value="actuals">実績</option><option value="todos">TODO</option></select>
+      </div>
+      <div class="form-group"><label>モード</label>
+        <select id="importMode"><option value="merge">追記マージ</option><option value="replace">全置換</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>CSVファイル</label><input type="file" id="importFile" accept=".csv"></div>
+      <div class="form-group"><label>&nbsp;</label><button class="btn-warning" onclick="csvImport()">インポート</button></div>
+    </div>
+    <div style="text-align:right;margin-top:12px"><button class="btn-outline" onclick="closeCsvModal()">閉じる</button></div>
+  </div>
+</div>
+
+<!-- ===== Mobile Bottom Navigation ===== -->
+<div class="mobile-bottom-nav" id="mobileNav">
+  <button class="bnav-item active" data-tab="dashboard"><span class="bnav-icon">&#128202;</span>ホーム</button>
+  <button class="bnav-item" data-tab="calendar"><span class="bnav-icon">&#128197;</span>カレンダー</button>
+  <button class="bnav-item" data-tab="plans"><span class="bnav-icon">&#128203;</span>計画</button>
+  <button class="bnav-item" data-tab="actuals"><span class="bnav-icon">&#9997;</span>実績</button>
+  <button class="bnav-item" data-tab="todos"><span class="bnav-icon">&#9745;</span>TODO</button>
+  <button class="bnav-item" data-tab="staff"><span class="bnav-icon">&#128101;</span>職員</button>
+  <button class="bnav-item" data-tab="categories"><span class="bnav-icon">&#128193;</span>大項目</button>
+  <button class="bnav-item" data-tab="daily"><span class="bnav-icon">&#128196;</span>日別</button>
+  <button class="bnav-item" data-tab="aggregate"><span class="bnav-icon">&#128200;</span>集計</button>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────
+let staffCache = [];
+let catCache = [];
+let planCache = [];
+let currentTab = 'dashboard';
+const today = new Date();
+let currentMonth = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
+let loggedInStaff = null; // { id, number, name }
+
+// ── API helpers ────────────────────────────────────────
+async function api(url, opts = {}) {
+  if (opts.body && typeof opts.body === 'object') {
+    opts.headers = { 'Content-Type': 'application/json', ...opts.headers };
+    opts.body = JSON.stringify(opts.body);
+  }
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    opts.signal = controller.signal;
+    const r = await fetch(url, opts);
+    clearTimeout(timeout);
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || 'APIエラー');
+    return data;
+  } catch(e) {
+    if (e.name === 'AbortError') throw new Error('サーバー応答タイムアウト');
+    throw e;
+  }
+}
+
+// ── Prevent double-click / re-entrant calls ───────────
+let _busy = false;
+function guardAsync(fn) {
+  return async function(...args) {
+    if (_busy) return;
+    _busy = true;
+    try { await fn(...args); }
+    catch(e) { console.error(e); toast('エラー: ' + e.message); }
+    finally { _busy = false; }
+  };
+}
+
+function toast(msg) {
+  const d = document.createElement('div');
+  d.className = 'toast';
+  d.textContent = msg;
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 2500);
+}
+
+// ── Global error handler ──────────────────────────────
+window.addEventListener('unhandledrejection', e => {
+  console.error('Unhandled:', e.reason);
+  toast('エラーが発生しました: ' + (e.reason?.message || '不明'));
+  e.preventDefault();
+});
+
+// ── Login ──────────────────────────────────────────────
+async function initLogin() {
+  try {
+    const staff = await api('/api/staff');
+    staffCache = staff;
+    const grid = document.getElementById('loginStaffList');
+    if (staff.length === 0) {
+      grid.innerHTML = '<div style="grid-column:1/-1;padding:20px;color:var(--text-light)">職員が登録されていません。<br>下の「管理者としてログイン」から職員登録を行ってください。</div>';
+      return;
+    }
+    grid.innerHTML = staff.map(s => `
+      <button class="login-btn" onclick="loginAs('${s.id}')">
+        <span class="login-num">${esc(s.number)}</span>
+        <span class="login-name">${esc(s.name)}</span>
+      </button>
+    `).join('');
+  } catch(e) {
+    document.getElementById('loginStaffList').innerHTML = '<div style="grid-column:1/-1;padding:20px;color:var(--danger)">サーバーに接続できません。<br>起動.bat を実行してください。</div>';
+  }
+}
+
+function loginAs(staffId) {
+  const staff = staffCache.find(s => s.id === staffId);
+  if (!staff) return;
+  loggedInStaff = staff;
+  localStorage.setItem('loggedInStaffId', staffId);
+  showMainApp();
+}
+
+async function enterAsAdmin() {
+  const pw = prompt('管理者パスワードを入力してください');
+  if (!pw) return;
+  try {
+    const r = await fetch('/api/admin-login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pw })
+    });
+    if (!r.ok) { toast('パスワードが違います'); return; }
+    loggedInStaff = { id: '__admin__', number: 'ADMIN', name: '管理者' };
+    localStorage.setItem('loggedInStaffId', '__admin__');
+    showMainApp();
+  } catch (e) { toast('認証エラー: ' + e.message); }
+}
+
+function logout() {
+  loggedInStaff = null;
+  localStorage.removeItem('loggedInStaffId');
+  document.getElementById('mainApp').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  initLogin();
+}
+
+async function showMainApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'block';
+  document.getElementById('userName').textContent = loggedInStaff.name + (isAdmin() ? '【管理者】' : '');
+  initMonthSelect();
+  setupTabs();
+  document.getElementById('actDate').value = formatDate(today);
+  await refreshAll();
+  autoSelectLoggedInUser();
+}
+
+function autoSelectLoggedInUser() {
+  if (!loggedInStaff || loggedInStaff.id === '__admin__') return;
+  // Auto-select the logged-in user in form selects (not filters)
+  const formSelects = ['catStaff','adoptStaff','planStaff','actStaff','todoStaff'];
+  formSelects.forEach(id => {
+    const sel = document.getElementById(id);
+    if (sel) {
+      sel.value = loggedInStaff.id;
+      // Members: disable changing staff in input forms
+      if (!isAdmin()) {
+        sel.disabled = true;
+      }
+      sel.dispatchEvent(new Event('change'));
+    }
+  });
+}
+
+// ── Init ───────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', async () => {
+  // Check for saved session
+  const savedId = localStorage.getItem('loggedInStaffId');
+  if (savedId) {
+    try {
+      const staff = await api('/api/staff');
+      staffCache = staff;
+      const found = staff.find(s => s.id === savedId);
+      if (found) {
+        loggedInStaff = found;
+        showMainApp();
+        return;
+      } else if (savedId === '__admin__') {
+        loggedInStaff = { id: '__admin__', number: 'ADMIN', name: '管理者' };
+        showMainApp();
+        return;
+      }
+    } catch(e) {}
+  }
+  // Show login screen
+  initLogin();
+});
+
+let _monthInitialized = false;
+function initMonthSelect() {
+  if (_monthInitialized) return;
+  _monthInitialized = true;
+  const sel = document.getElementById('monthSelect');
+  const now = new Date();
+  for (let i = -6; i <= 6; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+    const val = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    const label = `${d.getFullYear()}年${d.getMonth()+1}月`;
+    const opt = new Option(label, val);
+    if (val === currentMonth) opt.selected = true;
+    sel.appendChild(opt);
+  }
+  sel.addEventListener('change', () => { currentMonth = sel.value; refreshAll(); });
+}
+
+function switchToTab(tabName) {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(x => x.classList.add('hidden'));
+  document.querySelectorAll('.bnav-item').forEach(x => x.classList.remove('active'));
+  const desktopTab = document.querySelector('.tab[data-tab="' + tabName + '"]');
+  if (desktopTab) desktopTab.classList.add('active');
+  const mobileTab = document.querySelector('.bnav-item[data-tab="' + tabName + '"]');
+  if (mobileTab) mobileTab.classList.add('active');
+  currentTab = tabName;
+  document.getElementById('page-' + currentTab).classList.remove('hidden');
+  onTabSwitch();
+  window.scrollTo(0, 0);
+}
+
+let _tabsInitialized = false;
+function setupTabs() {
+  if (_tabsInitialized) return;
+  _tabsInitialized = true;
+  document.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', () => switchToTab(t.dataset.tab));
+  });
+  document.querySelectorAll('.bnav-item').forEach(t => {
+    t.addEventListener('click', () => switchToTab(t.dataset.tab));
+  });
+}
+
+async function refreshAll() {
+  try {
+    staffCache = await api('/api/staff');
+    catCache = await api('/api/categories');
+    planCache = await api('/api/plans?month=' + currentMonth);
+    populateStaffSelects();
+    onTabSwitch();
+  } catch(e) {
+    console.error('refreshAll error:', e);
+    toast('データ読込エラー: ' + e.message);
+  }
+}
+
+async function onTabSwitch() {
+  try {
+    switch(currentTab) {
+      case 'dashboard': await renderDashboard(); break;
+      case 'calendar': await renderCalendar(); break;
+      case 'staff': renderStaff(); break;
+      case 'categories': await renderCategories(); await loadSharedCats(); break;
+      case 'plans': renderPlans(); await onPlanStaffChange(); break;
+      case 'actuals': await renderActuals(); await onActStaffChange(); break;
+      case 'todos': await renderTodos(); break;
+      case 'daily': await renderDailySummary(); break;
+      case 'aggregate': await renderAggregate(); break;
+    }
+  } catch(e) {
+    console.error('Tab render error:', e);
+  }
+}
+
+function populateStaffSelects() {
+  const ids = ['globalStaffFilter','catStaff','catFilterStaff','adoptStaff','planStaff','planFilterStaff','actStaff','actFilterStaff','todoStaff','todoFilterStaff','dailyFilterStaff','aggFilterStaff'];
+  ids.forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const val = sel.value;
+    const hasAll = sel.querySelector('option[value=""]');
+    sel.innerHTML = '';
+    if (hasAll !== null || ['globalStaffFilter','catFilterStaff','planFilterStaff','actFilterStaff','todoFilterStaff','dailyFilterStaff','aggFilterStaff'].includes(id)) {
+      sel.appendChild(new Option(id.includes('Filter') || id === 'globalStaffFilter' ? '全職員' : '-- 選択 --', ''));
+    }
+    staffCache.forEach(s => sel.appendChild(new Option(`${s.number} ${s.name}`, s.id)));
+    sel.value = val || '';
+  });
+}
+
+function formatDate(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function patternBadge(p) {
+  if (p === '日時型') return '<span class="badge badge-purple">日時型</span>';
+  if (p === '期限型') return '<span class="badge badge-orange">期限型</span>';
+  return '<span class="badge badge-green">その他</span>';
+}
+
+function isAdmin() {
+  return loggedInStaff && (loggedInStaff.id === '__admin__' || loggedInStaff.is_admin === 1);
+}
+
+function canEditStaff(staffId) {
+  // Admin can edit anyone; members can only edit themselves
+  return isAdmin() || (loggedInStaff && loggedInStaff.id === staffId);
+}
+
+function statusBadge(s) {
+  if (s === '完了') return '<span class="badge badge-green">完了</span>';
+  if (s === '進行中') return '<span class="badge badge-blue">進行中</span>';
+  return '<span class="badge badge-yellow">' + (s||'未着手') + '</span>';
+}
+
+// ── Staff ──────────────────────────────────────────────
+function renderStaff() {
+  if (!isAdmin()) {
+    document.querySelector('#page-staff .card:first-child').classList.add('hidden');
+  } else {
+    document.querySelector('#page-staff .card:first-child').classList.remove('hidden');
+  }
+  const tb = document.getElementById('staffList');
+  tb.innerHTML = staffCache.map(s => {
+    const role = s.is_admin ? '<span class="badge badge-purple">管理者</span>' : '<span class="badge badge-blue">メンバー</span>';
+    const admin = isAdmin();
+    return `<tr>
+    <td>${esc(s.number)}</td><td>${esc(s.name)}</td><td>${role}</td><td>${s.created_at||''}</td>
+    <td>${admin ? `<button class="btn-outline btn-sm" onclick="editStaff('${s.id}')">編集</button> <button class="btn-danger btn-sm" onclick="deleteStaff('${s.id}')">削除</button>` : ''}</td>
+  </tr>`;
+  }).join('');
+}
+
+function resetStaffForm() {
+  document.getElementById('staffEditId').value = '';
+  document.getElementById('staffFormTitle').textContent = '職員登録';
+  document.getElementById('staffNum').value = '';
+  document.getElementById('staffName').value = '';
+  document.getElementById('staffRole').value = '0';
+}
+
+function editStaff(id) {
+  const s = staffCache.find(x => x.id === id);
+  if (!s) return;
+  document.getElementById('staffEditId').value = s.id;
+  document.getElementById('staffFormTitle').textContent = '職員編集';
+  document.getElementById('staffNum').value = s.number;
+  document.getElementById('staffName').value = s.name;
+  document.getElementById('staffRole').value = s.is_admin ? '1' : '0';
+  window.scrollTo(0, 0);
+}
+
+const addStaff = guardAsync(async function() {
+  if (!isAdmin()) return toast('管理者のみ職員を登録・編集できます');
+  const editId = document.getElementById('staffEditId').value;
+  const num = document.getElementById('staffNum').value.trim();
+  const name = document.getElementById('staffName').value.trim();
+  const isAdminRole = document.getElementById('staffRole').value === '1';
+  if (!num || !name) return toast('番号と氏名を入力してください');
+
+  if (editId) {
+    await api('/api/staff/' + editId, { method: 'PUT', body: { number: num, name, is_admin: isAdminRole } });
+    toast('職員情報を更新しました');
+  } else {
+    await api('/api/staff', { method: 'POST', body: { number: num, name, is_admin: isAdminRole } });
+    toast('職員を登録しました');
+  }
+  resetStaffForm();
+  await refreshAll();
+});
+
+async function deleteStaff(id) {
+  if (!confirm('この職員と関連データを全て削除しますか？')) return;
+  await api('/api/staff/' + id, { method: 'DELETE' });
+  toast('削除しました');
+  await refreshAll();
+}
+
+// ── Categories ─────────────────────────────────────────
+async function renderCategories() {
+  const filter = document.getElementById('catFilterStaff').value;
+  let cats = catCache;
+  if (filter) {
+    const staffCats = await api('/api/categories/staff/' + filter);
+    cats = staffCats;
+  }
+  const tb = document.getElementById('catList');
+  tb.innerHTML = cats.map(c => {
+    const owner = c.is_default ? '（全員共通）' : (staffCache.find(s=>s.id===c.staff_id)?.name || c.ownership || '');
+    const shared = c.shared ? '共有可' : '個人専用';
+    const canEdit = !c.is_default;
+    return `<tr>
+      <td>${esc(c.name)}</td><td>${esc(owner)}</td><td>${c.display_order}</td><td>${shared}</td>
+      <td>${canEdit ? `<button class="btn-danger btn-sm" onclick="deleteCategory('${c.id}')">削除</button>` : '（固定）'}</td>
+    </tr>`;
+  }).join('');
+}
+
+const addCategory = guardAsync(async function() {
+  const staffId = document.getElementById('catStaff').value;
+  const name = document.getElementById('catName').value.trim();
+  const order = parseInt(document.getElementById('catOrder').value) || 100;
+  const shared = document.getElementById('catShared').value === '1';
+  if (!staffId || !name) return toast('職員と大項目名を入力してください');
+  await api('/api/categories', { method: 'POST', body: { name, staff_id: staffId, display_order: order, shared } });
+  document.getElementById('catName').value = '';
+  catCache = await api('/api/categories');
+  toast('大項目を登録しました');
+  await renderCategories();
+});
+
+async function deleteCategory(id) {
+  if (!confirm('この大項目を削除しますか？')) return;
+  await api('/api/categories/' + id, { method: 'DELETE' });
+  catCache = await api('/api/categories');
+  toast('削除しました');
+  renderCategories();
+}
+
+async function loadSharedCats() {
+  const staffId = document.getElementById('adoptStaff').value;
+  const tb = document.getElementById('sharedCatList');
+  if (!staffId) { tb.innerHTML = ''; return; }
+  const shared = await api('/api/categories/shared/' + staffId);
+  tb.innerHTML = shared.map(c => `<tr>
+    <td>${esc(c.name)}</td><td>${esc(c.owner_name)}</td>
+    <td><button class="btn-success btn-sm" onclick="adoptCat('${staffId}','${c.id}')">追加</button></td>
+  </tr>`).join('');
+  // Also show already adopted
+  const adopted = await api('/api/categories/staff/' + staffId);
+  const adoptedOthers = adopted.filter(c => c.ownership === 'adopted');
+  if (adoptedOthers.length > 0) {
+    tb.innerHTML += adoptedOthers.map(c => `<tr style="background:#f0fdf4">
+      <td>${esc(c.name)}（利用中）</td><td></td>
+      <td><button class="btn-danger btn-sm" onclick="unadoptCat('${staffId}','${c.id}')">解除</button></td>
+    </tr>`).join('');
+  }
+}
+
+async function adoptCat(staffId, catId) {
+  await api('/api/categories/adopt', { method: 'POST', body: { staff_id: staffId, category_id: catId } });
+  toast('追加しました');
+  loadSharedCats();
+}
+
+async function unadoptCat(staffId, catId) {
+  await api('/api/categories/unadopt', { method: 'POST', body: { staff_id: staffId, category_id: catId } });
+  toast('解除しました');
+  loadSharedCats();
+}
+
+// ── Plans ──────────────────────────────────────────────
+function onPatternChange() {
+  const p = document.getElementById('planPattern').value;
+  document.getElementById('planDateGroup').classList.toggle('hidden', p !== '日時型');
+  document.getElementById('planStartGroup').classList.toggle('hidden', p !== '期限型');
+  document.getElementById('planEndGroup').classList.toggle('hidden', p !== '期限型');
+}
+
+function enforceOwnStaff(selectId) {
+  // Members can only select themselves; admin can select anyone
+  if (!isAdmin() && loggedInStaff) {
+    const sel = document.getElementById(selectId);
+    if (sel && sel.value !== loggedInStaff.id) {
+      sel.value = loggedInStaff.id;
+      sel.dispatchEvent(new Event('change'));
+    }
+  }
+}
+
+async function onPlanStaffChange() {
+  const staffId = document.getElementById('planStaff').value;
+  const catSel = document.getElementById('planCat');
+  catSel.innerHTML = '<option value="">-- 選択 --</option>';
+  if (!staffId) return;
+  const cats = await api('/api/categories/staff/' + staffId);
+  cats.forEach(c => catSel.appendChild(new Option(c.name, c.id)));
+  // Shared members checkboxes
+  const box = document.getElementById('planSharedMembers');
+  box.innerHTML = staffCache.filter(s => s.id !== staffId).map(s =>
+    `<label><input type="checkbox" value="${s.id}"> ${s.number} ${s.name}</label>`
+  ).join('');
+}
+
+const savePlan = guardAsync(async function() {
+  const editId = document.getElementById('planEditId').value;
+  const staffId = document.getElementById('planStaff').value;
+  if (!isAdmin() && staffId !== loggedInStaff.id) return toast('自分以外の計画は登録できません');
+  const data = {
+    staff_id: staffId,
+    category_id: document.getElementById('planCat').value,
+    pattern: document.getElementById('planPattern').value,
+    task_name: document.getElementById('planTask').value.trim(),
+    task_type: document.getElementById('planType').value,
+    date: document.getElementById('planDate').value || null,
+    start_date: document.getElementById('planStartDate').value || null,
+    end_date: document.getElementById('planEndDate').value || null,
+    planned_minutes: parseInt(document.getElementById('planMinutes').value) || 0,
+    notes: document.getElementById('planNotes').value,
+    month: currentMonth
+  };
+  if (!data.staff_id || !data.category_id || !data.task_name) return toast('職員・大項目・タスク名は必須です');
+
+  const members = [...document.querySelectorAll('#planSharedMembers input:checked')].map(c => c.value);
+  data.shared_members = members;
+
+  if (editId) {
+    await api('/api/plans/' + editId, { method: 'PUT', body: data });
+    toast('計画を更新しました');
+  } else {
+    await api('/api/plans', { method: 'POST', body: data });
+    toast('計画を登録しました');
+  }
+  resetPlanForm();
+  planCache = await api('/api/plans?month=' + currentMonth);
+  renderPlans();
+});
+
+function resetPlanForm() {
+  document.getElementById('planEditId').value = '';
+  document.getElementById('planFormTitle').textContent = '計画登録';
+  document.getElementById('planTask').value = '';
+  document.getElementById('planNotes').value = '';
+  document.getElementById('planMinutes').value = '60';
+  document.getElementById('planDate').value = '';
+  document.getElementById('planStartDate').value = '';
+  document.getElementById('planEndDate').value = '';
+  document.querySelectorAll('#planSharedMembers input').forEach(c => c.checked = false);
+}
+
+function renderPlans() {
+  const sf = document.getElementById('planFilterStaff').value;
+  const cf = document.getElementById('planFilterCat').value;
+  const pf = document.getElementById('planFilterPattern').value;
+  let list = planCache;
+  if (sf) list = list.filter(p => p.staff_id === sf);
+  if (cf) list = list.filter(p => p.category_id === cf);
+  if (pf) list = list.filter(p => p.pattern === pf);
+
+  // populate cat filter
+  const catSel = document.getElementById('planFilterCat');
+  const catVal = catSel.value;
+  const uniqueCats = [...new Map(planCache.map(p => [p.category_id, p.category_name])).entries()];
+  catSel.innerHTML = '<option value="">全大項目</option>';
+  uniqueCats.forEach(([id, name]) => catSel.appendChild(new Option(name, id)));
+  catSel.value = catVal;
+
+  const tb = document.getElementById('planList');
+  tb.innerHTML = list.map(p => {
+    let dateStr = '';
+    if (p.pattern === '日時型') dateStr = p.date || '';
+    else if (p.pattern === '期限型') dateStr = `${p.start_date||''} ~ ${p.end_date||''}`;
+    else dateStr = '（月間）';
+    return `<tr>
+      <td>${esc(p.staff_name)}</td><td>${esc(p.category_name||'')}</td><td>${patternBadge(p.pattern)}</td>
+      <td>${esc(p.task_name)}</td><td>${p.task_type}</td><td>${dateStr}</td><td>${p.planned_minutes}</td>
+      <td>${statusBadge(p.status)}</td>
+      <td>
+        <button class="btn-outline btn-sm" onclick="editPlan('${p.id}')">編集</button>
+        <button class="btn-outline btn-sm" onclick="clonePlan('${p.id}')">複製</button>
+        <button class="btn-danger btn-sm" onclick="deletePlan('${p.id}')">削除</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+async function editPlan(id) {
+  const p = await api('/api/plans/' + id);
+  document.getElementById('planEditId').value = p.id;
+  document.getElementById('planFormTitle').textContent = '計画編集';
+  document.getElementById('planStaff').value = p.staff_id;
+  await onPlanStaffChange();
+  document.getElementById('planCat').value = p.category_id;
+  document.getElementById('planPattern').value = p.pattern;
+  onPatternChange();
+  document.getElementById('planTask').value = p.task_name;
+  document.getElementById('planType').value = p.task_type;
+  document.getElementById('planDate').value = p.date || '';
+  document.getElementById('planStartDate').value = p.start_date || '';
+  document.getElementById('planEndDate').value = p.end_date || '';
+  document.getElementById('planMinutes').value = p.planned_minutes;
+  document.getElementById('planNotes').value = p.notes || '';
+  window.scrollTo(0, 0);
+}
+
+async function clonePlan(id) {
+  const p = await api('/api/plans/' + id);
+  document.getElementById('planEditId').value = '';
+  document.getElementById('planFormTitle').textContent = '計画登録（複製）';
+  document.getElementById('planStaff').value = p.staff_id;
+  await onPlanStaffChange();
+  document.getElementById('planCat').value = p.category_id;
+  document.getElementById('planPattern').value = p.pattern;
+  onPatternChange();
+  document.getElementById('planTask').value = p.task_name;
+  document.getElementById('planType').value = p.task_type;
+  document.getElementById('planDate').value = p.date || '';
+  document.getElementById('planStartDate').value = p.start_date || '';
+  document.getElementById('planEndDate').value = p.end_date || '';
+  document.getElementById('planMinutes').value = p.planned_minutes;
+  document.getElementById('planNotes').value = p.notes || '';
+  window.scrollTo(0, 0);
+}
+
+async function deletePlan(id) {
+  if (!confirm('この計画を削除しますか？')) return;
+  await api('/api/plans/' + id, { method: 'DELETE' });
+  planCache = await api('/api/plans?month=' + currentMonth);
+  toast('削除しました');
+  renderPlans();
+}
+
+// ── Actuals ────────────────────────────────────────────
+function onActModeChange() {
+  const mode = document.getElementById('actMode').value;
+  document.getElementById('actPlanRow').classList.toggle('hidden', mode !== 'plan');
+  document.getElementById('actTodoRow').classList.toggle('hidden', mode !== 'todo');
+  document.getElementById('actManualRow').classList.toggle('hidden', mode !== 'manual');
+}
+
+async function onActStaffChange() {
+  const staffId = document.getElementById('actStaff').value;
+  if (!staffId) return;
+  // Enforce own staff for members
+  if (!isAdmin() && staffId !== loggedInStaff.id) {
+    document.getElementById('actStaff').value = loggedInStaff.id;
+    return onActStaffChange();
+  }
+  // Load plans for selection
+  const plans = planCache.filter(p => p.staff_id === staffId);
+  const sel = document.getElementById('actPlan');
+  sel.innerHTML = '<option value="">-- 選択 --</option>';
+  plans.forEach(p => sel.appendChild(new Option(`[${p.pattern}] ${p.task_name}`, p.id)));
+  // Load TODOs for selection
+  const todos = await api('/api/todos?staff_id=' + staffId + '&completed=0');
+  const todoSel = document.getElementById('actTodo');
+  todoSel.innerHTML = '<option value="">-- 選択 --</option>';
+  todos.forEach(t => todoSel.appendChild(new Option(`[${t.priority}] ${t.content}`, t.id)));
+  // Load categories for manual
+  const cats = await api('/api/categories/staff/' + staffId);
+  const catSel = document.getElementById('actManualCat');
+  catSel.innerHTML = '<option value="">-- 選択 --</option>';
+  cats.forEach(c => catSel.appendChild(new Option(c.name, c.id)));
+  catSel.appendChild(new Option('その他', 'other'));
+}
+
+const saveActual = guardAsync(async function() {
+  const mode = document.getElementById('actMode').value;
+  const staffId = document.getElementById('actStaff').value;
+  if (!isAdmin() && staffId !== loggedInStaff.id) return toast('自分以外の実績は登録できません');
+  const data = {
+    staff_id: staffId,
+    date: document.getElementById('actDate').value,
+    actual_minutes: parseInt(document.getElementById('actMinutes').value) || 0,
+    status: document.getElementById('actStatus').value,
+    memo: document.getElementById('actMemo').value,
+    is_unplanned: mode !== 'plan',
+    source: mode === 'plan' ? '計画' : mode === 'todo' ? 'TODO' : 'その他'
+  };
+  if (!data.staff_id || !data.date) return toast('職員と日付を入力してください');
+
+  if (mode === 'plan') {
+    const planId = document.getElementById('actPlan').value;
+    if (!planId) return toast('対象タスクを選択してください');
+    const plan = planCache.find(p => p.id === planId);
+    data.plan_id = planId;
+    data.category_id = plan?.category_id;
+    data.task_name = plan?.task_name || '';
+  } else if (mode === 'todo') {
+    const todoId = document.getElementById('actTodo').value;
+    if (!todoId) return toast('対象TODOを選択してください');
+    const todos = await api('/api/todos?staff_id=' + staffId + '&completed=0');
+    const todo = todos.find(t => t.id === todoId);
+    data.category_name = 'TODO';
+    data.task_name = todo?.content || '';
+  } else {
+    const catId = document.getElementById('actManualCat').value;
+    data.category_id = catId === 'other' ? null : catId;
+    data.category_name = catId === 'other' ? 'その他' : '';
+    data.task_name = document.getElementById('actManualTask').value.trim();
+    if (!data.task_name) return toast('タスク名を入力してください');
+  }
+
+  await api('/api/actuals', { method: 'POST', body: data });
+  toast('実績を登録しました');
+  document.getElementById('actMemo').value = '';
+  planCache = await api('/api/plans?month=' + currentMonth);
+  await renderActuals();
+});
+
+async function renderActuals() {
+  const params = new URLSearchParams();
+  const sf = document.getElementById('actFilterStaff').value;
+  const from = document.getElementById('actFilterFrom').value;
+  const to = document.getElementById('actFilterTo').value;
+  if (sf) params.set('staff_id', sf);
+  if (from) params.set('date_from', from);
+  if (to) params.set('date_to', to);
+  params.set('month', currentMonth);
+
+  const list = await api('/api/actuals?' + params.toString());
+  const tb = document.getElementById('actList');
+  tb.innerHTML = list.map(a => {
+    const src = a.source || '計画';
+    const srcBadge = src === 'TODO' ? '<span class="badge badge-orange">TODO</span>'
+                   : src === 'その他' ? '<span class="badge badge-green">その他</span>'
+                   : '<span class="badge badge-blue">計画</span>';
+    return `<tr>
+    <td>${a.date}</td><td>${esc(a.staff_name)}</td><td>${srcBadge}</td><td>${esc(a.joined_category_name||a.category_name||'')}</td>
+    <td>${esc(a.task_name)}</td><td>${a.actual_minutes}</td><td>${statusBadge(a.status)}</td>
+    <td>${esc(a.memo||'')}</td>
+    <td><button class="btn-danger btn-sm" onclick="deleteActual('${a.id}')">削除</button></td>
+  </tr>`;
+  }).join('');
+}
+
+async function deleteActual(id) {
+  if (!confirm('この実績を削除しますか？')) return;
+  await api('/api/actuals/' + id, { method: 'DELETE' });
+  toast('削除しました');
+  renderActuals();
+}
+
+// ── TODOs ──────────────────────────────────────────────
+const saveTodo = guardAsync(async function() {
+  const editId = document.getElementById('todoEditId').value;
+  const staffId = document.getElementById('todoStaff').value;
+  if (!isAdmin() && staffId !== loggedInStaff.id) return toast('自分以外のTODOは登録できません');
+  const data = {
+    staff_id: staffId,
+    priority: document.getElementById('todoPriority').value,
+    due_date: document.getElementById('todoDue').value || null,
+    content: document.getElementById('todoContent').value.trim(),
+    task_type: document.getElementById('todoType').value
+  };
+  if (!data.staff_id || !data.content) return toast('職員と内容を入力してください');
+  if (editId) {
+    await api('/api/todos/' + editId, { method: 'PUT', body: data });
+    toast('TODOを更新しました');
+  } else {
+    await api('/api/todos', { method: 'POST', body: data });
+    toast('TODO登録しました');
+  }
+  resetTodoForm();
+  await renderTodos();
+});
+
+function resetTodoForm() {
+  document.getElementById('todoEditId').value = '';
+  document.getElementById('todoFormTitle').textContent = 'TODO登録';
+  document.getElementById('todoContent').value = '';
+  document.getElementById('todoDue').value = '';
+  document.getElementById('todoPriority').value = '中';
+  document.getElementById('todoType').value = '定型';
+}
+
+async function editTodo(id) {
+  const t = await api('/api/todos/' + id);
+  document.getElementById('todoEditId').value = t.id;
+  document.getElementById('todoFormTitle').textContent = 'TODO編集';
+  document.getElementById('todoStaff').value = t.staff_id;
+  document.getElementById('todoPriority').value = t.priority;
+  document.getElementById('todoType').value = t.task_type || '定型';
+  document.getElementById('todoDue').value = t.due_date || '';
+  document.getElementById('todoContent').value = t.content;
+  window.scrollTo(0, 0);
+}
+
+async function renderTodos() {
+  const params = new URLSearchParams();
+  const sf = document.getElementById('todoFilterStaff').value;
+  const st = document.getElementById('todoFilterStatus').value;
+  if (sf) params.set('staff_id', sf);
+  if (st !== '') params.set('completed', st);
+  const list = await api('/api/todos?' + params.toString());
+  const tb = document.getElementById('todoList');
+  tb.innerHTML = list.map(t => {
+    const timeStr = t.completed && t.actual_minutes ? `${t.actual_minutes}分` : '';
+    const typeStr = t.completed && t.task_type ? t.task_type : '';
+    const completedInfo = t.completed && t.completed_date ? ` (${t.completed_date})` : '';
+    return `<tr style="${t.completed?'opacity:.6':''}">
+    <td>${t.completed
+      ? `<input type="checkbox" checked onchange="uncompleTodo('${t.id}')">`
+      : `<input type="checkbox" onchange="openTodoCompleteModal('${t.id}')">`}</td>
+    <td><span class="priority-bar priority-${t.priority}"></span>${t.priority}</td>
+    <td>${esc(t.staff_name)}</td><td>${t.due_date||''}${completedInfo}</td>
+    <td style="${t.completed?'text-decoration:line-through':''}">${esc(t.content)}</td>
+    <td>${timeStr}</td><td>${typeStr}</td>
+    <td>
+      ${t.completed ? '' : `<button class="btn-outline btn-sm" onclick="editTodo('${t.id}')">編集</button>`}
+      <button class="btn-danger btn-sm" onclick="deleteTodo('${t.id}')">削除</button>
+    </td>
+  </tr>`;
+  }).join('');
+}
+
+function openTodoCompleteModal(id) {
+  document.getElementById('todoCompleteId').value = id;
+  document.getElementById('todoCompleteMinutes').value = '30';
+  document.getElementById('todoCompleteType').value = '定型';
+  document.getElementById('todoCompleteModal').classList.remove('hidden');
+}
+
+function closeTodoCompleteModal() {
+  document.getElementById('todoCompleteModal').classList.add('hidden');
+}
+
+const confirmTodoComplete = guardAsync(async function() {
+  const id = document.getElementById('todoCompleteId').value;
+  const actual_minutes = parseInt(document.getElementById('todoCompleteMinutes').value) || 0;
+  const task_type = document.getElementById('todoCompleteType').value;
+  await api('/api/todos/' + id + '/complete', { method: 'PATCH', body: { actual_minutes, task_type } });
+  closeTodoCompleteModal();
+  toast('TODOを完了しました（実績に自動登録）');
+  await renderTodos();
+});
+
+async function uncompleTodo(id) {
+  if (!confirm('このTODOを未完了に戻しますか？（関連する実績は手動で削除してください）')) return;
+  await api('/api/todos/' + id + '/uncomplete', { method: 'PATCH' });
+  await renderTodos();
+}
+
+async function deleteTodo(id) {
+  if (!confirm('このTODOを削除しますか？')) return;
+  await api('/api/todos/' + id, { method: 'DELETE' });
+  toast('削除しました');
+  renderTodos();
+}
+
+// ── Daily Summary ─────────────────────────────────────
+async function renderDailySummary() {
+  document.getElementById('dailyMonth').textContent = currentMonth;
+  const sf = document.getElementById('dailyFilterStaff').value;
+  const data = await api('/api/daily-summary?month=' + currentMonth + (sf ? '&staff_id=' + sf : ''));
+
+  if (data.length === 0) {
+    document.getElementById('dailyContent').innerHTML = '<p style="color:var(--text-light)">データなし</p>';
+    return;
+  }
+
+  // Group by date
+  const byDate = {};
+  data.forEach(r => {
+    if (!byDate[r.date]) byDate[r.date] = [];
+    byDate[r.date].push(r);
+  });
+
+  const dates = Object.keys(byDate).sort();
+  let html = '<table><thead><tr><th>日付</th><th>職員</th><th>区分</th><th>大項目</th><th>タスク名</th><th>実績(分)</th></tr></thead><tbody>';
+  let grandTotal = 0;
+  dates.forEach(date => {
+    const rows = byDate[date];
+    const dayTotal = rows.reduce((s, r) => s + (r.actual_minutes || 0), 0);
+    grandTotal += dayTotal;
+    rows.forEach((r, i) => {
+      const sourceLabel = r.source === 'TODO' ? '<span class="badge badge-orange">TODO</span>'
+                        : r.source === 'その他' ? '<span class="badge badge-green">その他</span>'
+                        : '<span class="badge badge-blue">計画</span>';
+      html += `<tr>
+        ${i === 0 ? `<td rowspan="${rows.length}" style="font-weight:600;vertical-align:top">${date}</td>` : ''}
+        <td>${esc(r.staff_name)}</td><td>${sourceLabel}</td><td>${esc(r.category_name||'')}</td>
+        <td>${esc(r.task_name)}</td><td>${r.actual_minutes||0}</td>
+      </tr>`;
+    });
+    html += `<tr style="background:#f8fafc;font-weight:600"><td colspan="4" style="text-align:right">${date} 合計</td><td>${dayTotal}分 (${Math.round(dayTotal/60*10)/10}h)</td></tr>`;
+  });
+  html += `<tr style="background:#e2e8f0;font-weight:700"><td colspan="4" style="text-align:right">月間合計</td><td>${grandTotal}分 (${Math.round(grandTotal/60*10)/10}h)</td></tr>`;
+  html += '</tbody></table>';
+  document.getElementById('dailyContent').innerHTML = html;
+}
+
+// ── Dashboard ──────────────────────────────────────────
+async function renderDashboard() {
+  const gf = document.getElementById('globalStaffFilter').value;
+  const agg = await api('/api/aggregate?month=' + currentMonth + (gf ? '&staff_id=' + gf : ''));
+  const actuals = await api('/api/actuals?month=' + currentMonth + (gf ? '&staff_id=' + gf : ''));
+  const todosParams = gf ? '?staff_id=' + gf + '&completed=0' : '?completed=0';
+  const openTodos = await api('/api/todos' + todosParams);
+
+  const totalPlanned = agg.plans.reduce((s, p) => s + (p.total_planned||0), 0);
+  const totalActual = agg.actuals.reduce((s, a) => s + (a.total_actual||0), 0);
+  const completedPlans = planCache.filter(p => p.status === '完了' && (!gf || p.staff_id === gf)).length;
+  const totalPlans = planCache.filter(p => !gf || p.staff_id === gf).length;
+
+  document.getElementById('dashStats').innerHTML = `
+    <div class="stat-card"><div class="stat-value">${totalPlans}</div><div class="stat-label">計画タスク数</div></div>
+    <div class="stat-card green"><div class="stat-value">${completedPlans}</div><div class="stat-label">完了タスク</div></div>
+    <div class="stat-card orange"><div class="stat-value">${Math.round(totalPlanned/60*10)/10}h</div><div class="stat-label">計画時間合計</div></div>
+    <div class="stat-card purple"><div class="stat-value">${Math.round(totalActual/60*10)/10}h</div><div class="stat-label">実績時間合計</div></div>
+    <div class="stat-card" style="background:linear-gradient(135deg,#dc2626,#b91c1c)"><div class="stat-value">${openTodos.length}</div><div class="stat-label">TODO未完了</div></div>
+  `;
+
+  // Per-staff progress
+  const staffIds = gf ? [gf] : staffCache.map(s => s.id);
+  let progressHtml = '';
+  staffIds.forEach(sid => {
+    const s = staffCache.find(x => x.id === sid);
+    if (!s) return;
+    const planned = agg.plans.filter(p => p.staff_id === sid).reduce((sum, p) => sum + (p.total_planned||0), 0);
+    const actual = agg.actuals.filter(a => a.staff_id === sid).reduce((sum, a) => sum + (a.total_actual||0), 0);
+    const pct = planned > 0 ? Math.min(100, Math.round(actual / planned * 100)) : 0;
+    progressHtml += `<div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between"><span>${esc(s.name)}</span><span>${Math.round(actual/60*10)/10}h / ${Math.round(planned/60*10)/10}h (${pct}%)</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  });
+  document.getElementById('dashProgress').innerHTML = progressHtml || '<p style="color:var(--text-light)">データなし</p>';
+
+  // Recent actuals
+  const recent = actuals.slice(0, 10);
+  document.getElementById('dashRecent').innerHTML = recent.length ? `<table><thead><tr><th>日付</th><th>職員</th><th>タスク</th><th>実績(分)</th><th>状態</th></tr></thead><tbody>` +
+    recent.map(a => `<tr><td>${a.date}</td><td>${esc(a.staff_name)}</td><td>${esc(a.task_name)}</td><td>${a.actual_minutes}</td><td>${statusBadge(a.status)}</td></tr>`).join('') +
+    `</tbody></table>` : '<p style="color:var(--text-light)">実績なし</p>';
+}
+
+// ── Calendar ───────────────────────────────────────────
+let todoCache = []; // Cache for calendar rendering
+
+async function renderCalendar() {
+  const [y, m] = currentMonth.split('-').map(Number);
+  document.getElementById('calTitle').textContent = `${y}年${m}月`;
+  const gf = document.getElementById('globalStaffFilter').value;
+  let plans = planCache;
+  if (gf) plans = plans.filter(p => p.staff_id === gf);
+
+  // Load TODOs with due_date for calendar
+  const todoParams = gf ? '?staff_id=' + gf : '';
+  try { todoCache = await api('/api/todos' + todoParams); } catch(e) { todoCache = []; }
+
+  const firstDay = new Date(y, m - 1, 1);
+  const lastDay = new Date(y, m, 0);
+  const startDow = firstDay.getDay();
+
+  const grid = document.getElementById('calGrid');
+  const days = ['日','月','火','水','木','金','土'];
+  let html = days.map(d => `<div class="cal-header">${d}</div>`).join('');
+
+  // Previous month padding
+  for (let i = 0; i < startDow; i++) {
+    const d = new Date(y, m - 1, -startDow + i + 1);
+    html += `<div class="cal-day other-month"><div class="day-num">${d.getDate()}</div></div>`;
+  }
+
+  const todayStr = formatDate(today);
+  for (let day = 1; day <= lastDay.getDate(); day++) {
+    const dateStr = `${y}-${String(m).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const isToday = dateStr === todayStr;
+    let items = '';
+
+    // Plans: 日時型=purple, 期限型=orange, その他=green
+    plans.forEach(p => {
+      let show = false;
+      let cls = '';
+      if (p.pattern === '日時型' && p.date === dateStr) { show = true; cls = 'cal-meeting'; }
+      else if (p.pattern === '期限型') {
+        if (p.end_date === dateStr) { show = true; cls = 'cal-deadline'; }
+      }
+      else if (p.pattern === 'その他') {
+        const dow = new Date(dateStr).getDay();
+        if (dow > 0 && dow < 6) { show = true; cls = 'cal-daily'; }
+      }
+      if (show) {
+        const completed = p.status === '完了' ? ' completed' : '';
+        const prefix = p.pattern === '期限型' ? '▲' : '';
+        const staffName = staffCache.find(s => s.id === p.staff_id)?.name || '';
+        items += `<div class="cal-item ${cls}${completed}" title="${esc(staffName)}: ${esc(p.task_name)}">${prefix}${esc(p.task_name)}</div>`;
+      }
+    });
+
+    // TODOs with due_date shown on calendar (orange with ★ prefix)
+    todoCache.forEach(t => {
+      if (t.due_date === dateStr) {
+        const completed = t.completed ? ' completed' : '';
+        const staffName = staffCache.find(s => s.id === t.staff_id)?.name || '';
+        items += `<div class="cal-item cal-deadline${completed}" title="TODO ${esc(staffName)}: ${esc(t.content)}">★${esc(t.content)}</div>`;
+      }
+    });
+
+    html += `<div class="cal-day${isToday?' today':''}"><div class="day-num">${day}</div>${items}</div>`;
+  }
+
+  // Next month padding
+  const totalCells = startDow + lastDay.getDate();
+  const remaining = (7 - totalCells % 7) % 7;
+  for (let i = 1; i <= remaining; i++) {
+    html += `<div class="cal-day other-month"><div class="day-num">${i}</div></div>`;
+  }
+
+  grid.innerHTML = html;
+}
+
+function calMove(dir) {
+  const [y, m] = currentMonth.split('-').map(Number);
+  const d = new Date(y, m - 1 + dir, 1);
+  currentMonth = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+  document.getElementById('monthSelect').value = currentMonth;
+  refreshAll();
+}
+
+// ── Aggregate ──────────────────────────────────────────
+async function renderAggregate() {
+  document.getElementById('aggMonth').textContent = currentMonth;
+  const gf = document.getElementById('aggFilterStaff').value;
+  const agg = await api('/api/aggregate?month=' + currentMonth + (gf ? '&staff_id=' + gf : ''));
+
+  // Build table per staff
+  const staffIds = gf ? [gf] : [...new Set([...agg.plans.map(p=>p.staff_id), ...agg.actuals.map(a=>a.staff_id)])];
+  let html = '';
+  staffIds.forEach(sid => {
+    const s = staffCache.find(x => x.id === sid);
+    if (!s) return;
+    const sp = agg.plans.filter(p => p.staff_id === sid);
+    const sa = agg.actuals.filter(a => a.staff_id === sid);
+    const totalP = sp.reduce((sum, p) => sum + (p.total_planned||0), 0);
+    const totalA = sa.reduce((sum, a) => sum + (a.total_actual||0), 0);
+
+    // Merge categories
+    const catNames = [...new Set([...sp.map(p=>p.category_name), ...sa.map(a=>a.category_name)])];
+
+    html += `<h3 style="margin-top:16px">${esc(s.name)}</h3>`;
+
+    // ── 大項目別集計 ──
+    html += `<table><thead><tr><th>業務大項目</th><th>計画時間(分)</th><th>実績時間(分)</th><th>達成率</th></tr></thead><tbody>`;
+    catNames.forEach(cn => {
+      const planned = sp.filter(p=>p.category_name===cn).reduce((s,p)=>s+(p.total_planned||0),0);
+      const actual = sa.filter(a=>a.category_name===cn).reduce((s,a)=>s+(a.total_actual||0),0);
+      const pct = planned > 0 ? Math.round(actual/planned*100) : (actual > 0 ? '-' : '0');
+      html += `<tr><td>${esc(cn||'その他')}</td><td>${planned}</td><td>${actual}</td><td>${pct}%</td></tr>`;
+    });
+    html += `<tr style="font-weight:700;background:#f8fafc"><td>合計</td><td>${totalP}</td><td>${totalA}</td><td>${totalP>0?Math.round(totalA/totalP*100):0}%</td></tr>`;
+    html += '</tbody></table>';
+
+    // ── 定型/非定型 内訳 ──
+    const spt = (agg.plansByType || []).filter(p => p.staff_id === sid);
+    const sat = (agg.actualsByType || []).filter(a => a.staff_id === sid);
+    const pTeikei = spt.filter(p=>p.task_type==='定型').reduce((s,p)=>s+(p.total||0),0);
+    const pHiteikei = spt.filter(p=>p.task_type==='非定型').reduce((s,p)=>s+(p.total||0),0);
+    const aTeikei = sat.filter(a=>a.task_type==='定型').reduce((s,a)=>s+(a.total||0),0);
+    const aHiteikei = sat.filter(a=>a.task_type==='非定型').reduce((s,a)=>s+(a.total||0),0);
+
+    html += `<table style="margin-top:8px"><thead><tr><th>種別区分</th><th>計画時間(分)</th><th>実績時間(分)</th><th>達成率</th></tr></thead><tbody>`;
+    html += `<tr><td><span class="badge badge-blue">定型</span></td><td>${pTeikei}</td><td>${aTeikei}</td><td>${pTeikei>0?Math.round(aTeikei/pTeikei*100):aTeikei>0?'-':'0'}%</td></tr>`;
+    html += `<tr><td><span class="badge badge-orange">非定型</span></td><td>${pHiteikei}</td><td>${aHiteikei}</td><td>${pHiteikei>0?Math.round(aHiteikei/pHiteikei*100):aHiteikei>0?'-':'0'}%</td></tr>`;
+    const pTypeTotal = pTeikei + pHiteikei;
+    const aTypeTotal = aTeikei + aHiteikei;
+    html += `<tr style="font-weight:700;background:#f8fafc"><td>合計</td><td>${pTypeTotal}</td><td>${aTypeTotal}</td><td>${pTypeTotal>0?Math.round(aTypeTotal/pTypeTotal*100):0}%</td></tr>`;
+    html += '</tbody></table>';
+  });
+
+  document.getElementById('aggContent').innerHTML = html || '<p style="color:var(--text-light)">データなし</p>';
+}
+
+// ── CSV ────────────────────────────────────────────────
+function openCsvModal() { document.getElementById('csvModal').classList.remove('hidden'); }
+function closeCsvModal() { document.getElementById('csvModal').classList.add('hidden'); }
+
+async function csvExport(type) {
+  const data = await api('/api/export');
+  let csv = '';
+
+  function toCsv(rows, cols) {
+    const BOM = '\uFEFF';
+    const header = cols.join(',');
+    const body = rows.map(r => cols.map(c => `"${String(r[c]||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+    return BOM + header + '\n' + body;
+  }
+
+  if (type === 'staff' || type === 'all') {
+    csv = toCsv(data.staff, ['id','number','name','is_admin']);
+    if (type === 'staff') return downloadCsv(csv, 'staff.csv');
+  }
+
+  if (type === 'all') {
+    let allCsv = '--- 職員 ---\n' + csv + '\n\n';
+    allCsv += '--- 大項目 ---\n' + toCsv(data.categories, ['id','name','staff_id','display_order','shared']) + '\n\n';
+    allCsv += '--- 計画 ---\n' + toCsv(data.plans, ['id','staff_id','category_id','pattern','task_name','task_type','date','start_date','end_date','planned_minutes','notes','month','status']) + '\n\n';
+    allCsv += '--- 実績 ---\n' + toCsv(data.actuals, ['id','staff_id','plan_id','category_id','category_name','task_name','date','actual_minutes','status','memo','is_unplanned','source']) + '\n\n';
+    allCsv += '--- TODO ---\n' + toCsv(data.todos, ['id','staff_id','priority','due_date','content','completed','actual_minutes','task_type','completed_date']);
+    return downloadCsv('\uFEFF' + allCsv, 'all_data.csv');
+  }
+
+  const configs = {
+    categories: { rows: data.categories, cols: ['id','name','staff_id','display_order','shared'] },
+    plans: { rows: data.plans, cols: ['id','staff_id','category_id','pattern','task_name','task_type','date','start_date','end_date','planned_minutes','notes','month','status'] },
+    actuals: { rows: data.actuals, cols: ['id','staff_id','plan_id','category_id','category_name','task_name','date','actual_minutes','status','memo','is_unplanned','source'] },
+    todos: { rows: data.todos, cols: ['id','staff_id','priority','due_date','content','completed','actual_minutes','task_type','completed_date'] }
+  };
+  const c = configs[type];
+  if (c) downloadCsv(toCsv(c.rows, c.cols), type + '.csv');
+}
+
+function downloadCsv(content, filename) {
+  const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+const csvImport = guardAsync(async function() {
+  const file = document.getElementById('importFile').files[0];
+  if (!file) return toast('ファイルを選択してください');
+  const type = document.getElementById('importType').value;
+  const mode = document.getElementById('importMode').value;
+
+  if (mode === 'replace' && !confirm('全置換モードです。既存の' + type + 'データが全て削除されます。よろしいですか？')) return;
+
+  const text = await file.text();
+  const lines = text.replace(/^\uFEFF/, '').split('\n').filter(l => l.trim());
+
+  // Skip section headers like "--- 職員 ---" in all-data export
+  const dataLines = lines.filter(l => !l.startsWith('---'));
+  if (dataLines.length < 2) return toast('データがありません');
+
+  const headers = parseCsvLine(dataLines[0]).map(h => h.trim());
+  const rows = [];
+  for (let i = 1; i < dataLines.length; i++) {
+    const vals = parseCsvLine(dataLines[i]);
+    if (vals.length < 2) continue; // skip empty lines
+    const obj = {};
+    headers.forEach((h, idx) => { if (h) obj[h] = (vals[idx] || '').trim(); });
+    rows.push(obj);
+  }
+
+  if (rows.length === 0) return toast('有効なデータ行がありません');
+
+  await api('/api/import', { method: 'POST', body: { type, rows, mode } });
+  toast(rows.length + '件のデータをインポートしました');
+  await refreshAll();
+  closeCsvModal();
+});
+
+function parseCsvLine(line) {
+  const result = [];
+  let current = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (inQuotes) {
+      if (c === '"' && line[i+1] === '"') { current += '"'; i++; }
+      else if (c === '"') { inQuotes = false; }
+      else { current += c; }
+    } else {
+      if (c === '"') { inQuotes = true; }
+      else if (c === ',') { result.push(current); current = ''; }
+      else { current += c; }
+    }
+  }
+  result.push(current);
+  return result;
+}
+
+// ── Escape ─────────────────────────────────────────────
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Global staff filter change
+document.getElementById('globalStaffFilter').addEventListener('change', () => onTabSwitch());
+</script>
+</body>
+</html>
